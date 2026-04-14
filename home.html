@@ -1,0 +1,129 @@
+<<!DOCTYPE html>
+<html>
+<head>
+    <title>Healthysip</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+
+<h1>Healthysip 🍹</h1>
+
+<!-- 👤 USER SECTION -->
+<div class="card">
+    <p id="welcomeUser"></p>
+    <button class="logout" onclick="logout()">Logout</button>
+</div>
+
+<!-- 🍹 ADD JUICE SECTION -->
+<div class="card">
+    <h2>Add Juice</h2>
+
+    <input type="text" id="juiceInput" placeholder="Enter juice name">
+    <button onclick="addJuice()">Add</button>
+
+    <ul id="juiceList"></ul>
+</div>
+
+<!-- 🚚 DELIVERY SECTION -->
+<div class="card">
+    <h2>Order Juice 🚚</h2>
+
+    <input type="text" id="orderJuice" placeholder="Enter juice name"><br><br>
+
+    <input type="text" id="address" placeholder="Enter delivery address"><br><br>
+
+    <button onclick="placeOrder()">Place Order</button>
+
+    <p id="orderMsg"></p>
+</div>
+
+</div>
+
+<script>
+// 👤 Show username
+let user = localStorage.getItem("username");
+document.getElementById("welcomeUser").innerText = "Hello " + user;
+
+// 🚪 Logout
+function logout() {
+    alert("Logged out!");
+    window.location.href = "login.html";
+}
+
+// 🍹 ADD JUICE (SAVE)
+function addJuice() {
+    let juice = document.getElementById("juiceInput").value;
+
+    if (juice === "") {
+        alert("Enter juice name!");
+        return;
+    }
+
+    let juices = JSON.parse(localStorage.getItem("juices")) || [];
+    juices.push(juice);
+
+    localStorage.setItem("juices", JSON.stringify(juices));
+
+    displayJuices();
+
+    document.getElementById("juiceInput").value = "";
+}
+
+// 📋 DISPLAY JUICES
+function displayJuices() {
+    let juices = JSON.parse(localStorage.getItem("juices")) || [];
+    let list = document.getElementById("juiceList");
+
+    list.innerHTML = "";
+
+    juices.forEach((juice, index) => {
+        let li = document.createElement("li");
+
+        li.innerHTML = `
+            ${juice} 
+            <button onclick="deleteJuice(${index})">❌</button>
+        `;
+
+        list.appendChild(li);
+    });
+}
+
+// ❌ DELETE JUICE
+function deleteJuice(index) {
+    let juices = JSON.parse(localStorage.getItem("juices")) || [];
+
+    juices.splice(index, 1);
+
+    localStorage.setItem("juices", JSON.stringify(juices));
+
+    displayJuices();
+}
+
+// 🚚 PLACE ORDER
+function placeOrder() {
+    let juice = document.getElementById("orderJuice").value;
+    let address = document.getElementById("address").value;
+
+    if (juice === "" || address === "") {
+        document.getElementById("orderMsg").innerText = "Please fill all details ⚠️";
+        return;
+    }
+
+    document.getElementById("orderMsg").innerText =
+        "Order placed for " + juice + " 🚚 to " + address + " ✅";
+
+    let orders = JSON.parse(localStorage.getItem("orders")) || [];
+    orders.push({ juice, address });
+
+    localStorage.setItem("orders", JSON.stringify(orders));
+}
+
+// 🔄 LOAD DATA ON START
+displayJuices();
+
+</script>
+
+</body>
+</html>
